@@ -455,7 +455,9 @@
     await bootSequence();
   }
   function logoNode() {
-    const text = () => h("div", { class: "logo-text" }, h("small", {}, "La Leyenda de"), h("span", {}, heroName()), h("em", {}, CFG.mainQuest.title));
+    const name = heroName();
+    const size = `clamp(48px, ${Math.min(22, 110 / Math.max(name.length, 1)).toFixed(1)}vw, 120px)`;
+    const text = () => h("div", { class: "logo-text" }, h("small", {}, "La Leyenda de"), h("span", { style: { fontSize: size } }, name), h("em", {}, CFG.mainQuest.title));
     if (!CFG.logoSrc) return Promise.resolve(text());
     return new Promise((resolve) => {
       const img = new Image();
@@ -1370,7 +1372,7 @@
     stage.append(h("div", { class: "eyebrow center" }, CFG.collectionName), list);
     for (const b of CFG.books) {
       const card = h("div", { class: "book", style: { "--c": b.color } },
-        h("div", { class: "book-spine" }),
+        b.cover ? h("img", { class: "book-cover", src: b.cover, alt: b.title }) : h("div", { class: "book-spine" }),
         h("div", { class: "book-body" }, h("div", { class: "book-frag" }, b.fragmentName), h("div", { class: "book-title" }, b.title), h("div", { class: "book-text" }, b.text)));
       list.append(card);
       await sleep(80);

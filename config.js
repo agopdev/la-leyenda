@@ -72,7 +72,7 @@ window.LEGEND_CONFIG = {
       "Los tres fragmentos guardaban tres tomos sagrados."
     ],
     completeTitle: "La leyenda ha sido escrita",
-    delivery: "Los tomos viajan desde tierras lejanas. La Encyclopedia llega el sábado 12 de diciembre; Hyrule Historia y Art & Artifacts llegan el martes 15 de diciembre."
+    delivery: "Los tomos viajan desde tierras lejanas. La Enciclopedia llega el sábado 12 de diciembre; Hyrule Historia y Arte y Artefactos llegan el martes 22 de diciembre."
   },
 
   puzzles: {
@@ -171,9 +171,9 @@ window.LEGEND_CONFIG = {
   ],
 
   books: [
-    { fragment: "valor", fragmentName: "Fragmento del Valor", title: "Hyrule Historia", text: "La historia y la cronología de Hyrule.", color: "#47c46b" },
-    { fragment: "sabiduria", fragmentName: "Fragmento de la Sabiduría", title: "Encyclopedia", text: "Todo lo que existe en Hyrule, objeto por objeto.", color: "#4a8df0" },
-    { fragment: "poder", fragmentName: "Fragmento del Poder", title: "Art & Artifacts", text: "Treinta años de arte de la leyenda.", color: "#e0563f" }
+    { fragment: "valor", fragmentName: "Fragmento del Valor", title: "Hyrule Historia", text: "La historia y la cronología de Hyrule.", color: "#47c46b", cover: "assets/images/hyrule-historia.webp" },
+    { fragment: "sabiduria", fragmentName: "Fragmento de la Sabiduría", title: "Enciclopedia", text: "Todo lo que existe en Hyrule, objeto por objeto.", color: "#4a8df0", cover: "assets/images/enciclopedia.webp" },
+    { fragment: "poder", fragmentName: "Fragmento del Poder", title: "Arte y Artefactos", text: "Treinta años de arte de la leyenda.", color: "#e0563f", cover: "assets/images/arte-y-artefactos.webp" }
   ],
   collectionName: "The Legend of Zelda: Goddess Collection",
 
