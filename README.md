@@ -5,11 +5,31 @@ Búsqueda por León estilo Zelda para el cumpleaños de Litai. HTML, CSS y JavaS
 ## Flujo
 
 1. Intro en negro (estilo Breath of the Wild) y arranque de la tableta Sheikah.
-2. Santuario 1 (La Vaca Argentina, Plaza Mayor): puzzle **El Sello de Luz**, acertijo, llegada por GPS, preguntas (rib eye, rusa).
-3. Santuario 2 (jícamas): puzzle **La Piedra Aullante** (melodía en ocarina), acertijo, llegada, preguntas (letrero, pepino).
-4. Santuario 3 (casa, el árbol): puzzle **El Mensaje del Crepúsculo** (cifrado Vigenère, llave MIDNA), que la manda a `/bosque` (**El Bosque Perdido**: seguir la melodía), que le da la palabra **DEKU**. Después acertijo, llegada con el sello del compañero y preguntas (cantera, foto del árbol).
-5. Ceremonia de la Trifuerza y revelación de los 3 libros, luego la carta.
-6. Misiones secundarias (café, foto juntos, Oráculo) y Mercader (1 rupia = 1 peso). Máximo posible: 500 rupias.
+2. Cada santuario: acertijo del lugar, llegada por GPS (o sello del compañero), pergamino por correo con el enlace al minijuego, palabra del sello de vuelta en la tableta, preguntas del guardián.
+   - Santuario 1 (La Vaca Argentina, Plaza Mayor): **El Sello de Luz** (`/sello-luz`, palabra FARORE). Preguntas: rib eye, rusa.
+   - Santuario 2 (jícamas): **La Piedra Aullante** (`/piedra-aullante`, palabra NAYRU). Pregunta: pepino.
+   - Santuario 3 (casa, el árbol): **El Mensaje del Crepúsculo** (`/mensaje-crepusculo`, llave MIDNA), que la manda a `/bosque` (**El Bosque Perdido**), que le manda **DEKU** por correo. Preguntas: cantera, foto del árbol.
+3. Ceremonia de la Trifuerza y revelación de los 3 libros, luego la carta (también le llega por correo).
+4. Misiones secundarias (café, cerveza, foto juntos, Oráculo) y Mercader (1 rupia = 1 peso). Máximo posible: 500 rupias.
+5. Avisos a tu correo: llegada a cada santuario, cada fragmento (con la foto si hay), fotos de misiones secundarias y final.
+
+## Correo (EmailJS)
+
+Copia los valores a `.env` (no se sube al repo):
+
+```
+EMAILJS_PUBLIC_KEY=...
+EMAILJS_SERVICE_ID=...
+EMAILJS_TEMPLATE_ID=...
+PLAYER_EMAIL=...
+ALERT_EMAIL=...
+```
+
+Y los mismos en GitHub > Settings > Secrets and variables > Actions. El deploy genera `secrets.js` con ellos. Ojo: quedan visibles en el JS del sitio publicado.
+
+Plantilla de EmailJS: To Email `{{to_email}}`, Subject `{{subject}}`, Content en modo código `{{{html}}}`, y en Attachments un **Variable Attachment** con parámetro `photo`.
+
+Sin correo configurado, el juego muestra el pergamino directo en la tableta.
 
 ## Sello del compañero
 
@@ -35,6 +55,7 @@ El GPS solo funciona en HTTPS (GitHub Pages ya lo es).
 ## Probar local
 
 ```
+python3 scripts/write_secrets.py
 python3 -m http.server 8000
 ```
 Abre http://localhost:8000. Para reiniciar: ⚙ > Reiniciar la aventura.

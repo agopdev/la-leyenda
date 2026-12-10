@@ -55,9 +55,9 @@ window.LEGEND_CONFIG = {
 
   briefing: [
     "Tres santuarios de León guardan los fragmentos de la Trifuerza.",
-    "Cada santuario está sellado: primero resuelve su prueba y se revelará un acertijo que describe el lugar.",
+    "Cada santuario se esconde detrás de un acertijo. Descífralo para saber a dónde ir.",
     "Tú decides el rumbo. Tu compañero será tu fiel {horse}: conoce los caminos, pero no puede decirte a dónde ir. Él solo te lleva.",
-    "Cuando llegues, la Piedra Sheikah lo sabrá. El guardián te hará preguntas y, si respondes bien, obtendrás el fragmento.",
+    "Cuando llegues, la Piedra Sheikah lo sabrá y el guardián te enviará un pergamino a tu correo con su prueba. Supérala y responde sus preguntas para obtener el fragmento.",
     "Cada prueba superada te da rupias. Una rupia vale un peso, y puedes gastarlas con el Mercader.",
     "Solo cuando reúnas la Trifuerza completa sabrás qué guarda el sello."
   ],
@@ -65,6 +65,10 @@ window.LEGEND_CONFIG = {
   texts: {
     travelHelp: "Cuando sepas a dónde ir, díselo a {horse}, tu compañero. La piedra vibrará más fuerte mientras más te acerques.",
     wrong: "El guardián guarda silencio. Inténtalo de nuevo.",
+    scrollWait: "El guardián sintió tu llegada y te envió un pergamino sellado a tu correo. Ábrelo y supera su prueba.",
+    scrollNoMail: "El guardián sintió tu llegada y dejó un pergamino sellado frente a ti. Ábrelo y supera su prueba.",
+    scrollMissing: "¿No llegó el pergamino? Revisa la carpeta de spam o ábrelo aquí.",
+    codePrompt: "Al superar la prueba, el pergamino te revelará la palabra del sello. Escríbela aquí.",
     finalReady: "Los tres fragmentos brillan en tu tableta. Es momento de reunirlos.",
     finalLines: [
       "Has reunido la Trifuerza.",
@@ -78,7 +82,9 @@ window.LEGEND_CONFIG = {
   puzzles: {
     light: {
       title: "El Sello de Luz",
-      intro: "La puerta del primer santuario está sellada. Toca las piedras para girarlas y guía la luz hasta los tres triángulos. Solo cuando los tres brillen al mismo tiempo, el sello revelará el camino.",
+      page: "sello-luz",
+      code: "FARORE",
+      intro: "La puerta del santuario está sellada. Toca las piedras para girarlas y guía la luz hasta los tres triángulos. Solo cuando los tres brillen al mismo tiempo, el sello se romperá.",
       grid: [
         [6, 6, 9, 10, 12],
         [6, 13, 7, 9, 5],
@@ -90,15 +96,18 @@ window.LEGEND_CONFIG = {
     },
     song: {
       title: "La Piedra Aullante",
+      page: "piedra-aullante",
+      code: "NAYRU",
       intro: "Una piedra antigua guarda una canción. Escúchala, mira qué notas se iluminan y repítela en la ocarina. Cada vez será más larga. Guárdala bien en tu memoria: la volverás a necesitar.",
       rounds: [3, 4, 6]
     },
     cipher: {
       title: "El Mensaje del Crepúsculo",
+      page: "mensaje-crepusculo",
       intro: "Un mensaje fue cifrado con un nombre. Escribe ese nombre como llave para descifrarlo.",
       clue: "La llave es el nombre de quien viajó en tu sombra: la princesa que no era de este mundo.",
       hint: "En el Crepúsculo, ella iba montada sobre tu lomo de lobo.",
-      plain: "EL BOSQUE PERDIDO VIVE EN ESTA MISMA TIERRA. AGREGA /BOSQUE AL FINAL DE LA DIRECCION DE ESTA TABLETA.",
+      plain: "EL BOSQUE PERDIDO VIVE EN ESTA MISMA TIERRA. CAMBIA EL FINAL DE LA DIRECCION DE ESTE PERGAMINO POR /BOSQUE.",
       codePrompt: "Cuando salgas del bosque, conocerás el nombre del gran guardián. Escríbelo aquí."
     }
   },
@@ -149,6 +158,43 @@ window.LEGEND_CONFIG = {
       ]
     }
   ],
+
+  pages: {
+    reveal: "La palabra del sello es",
+    revealHelp: "Regresa a tu tableta Sheikah y pronúnciala para que el guardián te reciba.",
+    back: "Volver a la tableta",
+    forestFallback: "¿No puedes cambiar la dirección? Toca aquí para entrar al bosque."
+  },
+
+  mail: {
+    scroll: {
+      subject: "Un pergamino del {temple}",
+      eyebrow: "Pergamino sellado",
+      lines: [
+        "{hero}, el guardián del {temple} ha sentido tu llegada.",
+        "Antes de entregarte el fragmento, deberás superar su prueba: {puzzle}.",
+        "Rompe el sello y sigue lo que el pergamino te diga."
+      ],
+      button: "Romper el sello",
+      footer: "Si el pergamino no abre aquí, ábrelo en Safari."
+    },
+    forest: {
+      subject: "El nombre del gran guardián",
+      eyebrow: "El Bosque Perdido",
+      lines: [
+        "Encontraste la salida del Bosque Perdido.",
+        "Al final del camino, un árbol inmenso despertó y te susurró su nombre:"
+      ],
+      after: "Regresa a tu tableta y pronúncialo."
+    },
+    letterSubject: "Una carta para la heroína",
+    alerts: {
+      arrive: "📍 {hero} llegó al {temple}",
+      fragment: "🔺 {hero} obtuvo el {fragment}",
+      side: "📷 Misión cumplida: {quest}",
+      final: "🏆 {hero} reunió la Trifuerza"
+    }
+  },
 
   sideQuests: [
     { id: "coffee", type: "photo", title: "La poción del viajero", text: "Toda heroína necesita energía. Consigue un café con tu compañero y captura la poción como prueba.", reward: 25 },

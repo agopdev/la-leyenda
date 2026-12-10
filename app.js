@@ -3,6 +3,10 @@
   const CFG = window.LEGEND_CONFIG;
   const root = document.getElementById("app");
   const SVG_NS = "http://www.w3.org/2000/svg";
+  const BASE = new URL(".", document.currentScript ? document.currentScript.src : location.href).href;
+  const pageUrl = (page) => new URL(page + "/", BASE).href;
+  const Mail = window.LegendMail || { enabled: false, send: async () => false };
+  const PAGE = document.body.dataset.puzzle || "";
 
   function h(tag, attrs, ...children) {
     const node = document.createElement(tag);
@@ -52,6 +56,7 @@
       temples,
       forestDone: false,
       side: { quests: {}, oracle: {} },
+      mail: {},
       purchases: [],
       log: [],
       mapReveal: null,
@@ -170,7 +175,7 @@
       const def = CFG.audio[name];
       if (!def || !this.ctx) return null;
       const el = new Audio();
-      el.src = def.src;
+      el.src = new URL(def.src, BASE).href;
       el.preload = "auto";
       el.setAttribute("playsinline", "");
       const gain = this.ctx.createGain();
@@ -393,15 +398,15 @@
   function currentStage() {
     for (let i = 0; i < CFG.temples.length; i++) {
       const t = CFG.temples[i], st = state.temples[t.id];
-      if (!st.puzzle) return { kind: "puzzle", i, t, s: st };
       if (!st.arrived) return { kind: "travel", i, t, s: st };
+      if (!st.puzzle) return { kind: "puzzle", i, t, s: st };
       if (!st.done) return { kind: "proof", i, t, s: st };
     }
     return state.finalDone ? { kind: "complete" } : { kind: "final" };
   }
   function ambient() {
     const st = currentStage();
-    if (st.kind === "proof") Sound.play("shrine");
+    if (st.kind === "proof" || st.kind === "puzzle") Sound.play("shrine");
     else if (st.kind === "final" || st.kind === "complete") Sound.play("final");
     else Sound.play("slate");
   }
@@ -590,6 +595,7 @@
     );
     root.append(h("div", { class: "slate" }, hud, h("main", { class: "view", id: "view" }), nav));
     renderView();
+    setTimeout(checkSignals, 700);
   }
   function renderView() {
     viewCleanup.forEach((f) => f());
@@ -624,10 +630,7 @@
   function stagePanel(st) {
     const box = h("section", { class: "card stage" });
     if (st.kind === "puzzle") {
-      const p = CFG.puzzles[st.t.puzzle];
-      box.append(h("div", { class: "eyebrow" }, `Santuario ${st.i + 1} de 3 · Sellado`), h("h3", {}, p.title), h("p", {}, p.intro));
-      if (st.t.puzzle === "cipher" && st.s.cipherSolved) box.append(h("div", { class: "cipher-text solved" }, p.plain), forestCodeForm(st));
-      else box.append(h("button", { class: "btn primary big", onclick: () => openPuzzle(st) }, "Comenzar la prueba"));
+      scrollPanel(st, box);
     } else if (st.kind === "travel") {
       box.append(
         h("div", { class: "eyebrow" }, `Santuario ${st.i + 1} de 3 · Destino oculto`),
@@ -660,6 +663,121 @@
           h("button", { class: "btn", onclick: openLetter }, "Leer la carta")));
     }
     return box;
+  }
+
+  const fill = (str, vars) => tx(String(str || "").replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)));
+  const sending = new Set();
+  async function sendOnce(key, build) {
+    if (state.mail[key]) return "sent";
+    if (!Mail.enabled) return "off";
+    if (sending.has(key)) return "pending";
+    sending.add(key);
+    const msg = await build();
+    const ok = msg && (await Mail.send(msg));
+    sending.delete(key);
+    if (ok) { state.mail[key] = Date.now(); save(); return "sent"; }
+    return "failed";
+  }
+  function alertMail(key, subject, paragraphs, photoId) {
+    if (!Mail.alert) return;
+    sendOnce(key, async () => ({
+      to: Mail.alert,
+      subject,
+      html: Mail.layout({ eyebrow: "Tableta Sheikah", title: subject, paragraphs: [...paragraphs, new Date().toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })] }),
+      photo: photoId ? await mailPhoto(getPhoto(photoId)) : undefined
+    }));
+  }
+  function mailPhoto(src, max = 420) {
+    if (!src) return Promise.resolve(undefined);
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL("image/jpeg", 0.6));
+      };
+      img.onerror = () => resolve(undefined);
+      img.src = src;
+    });
+  }
+
+  function scrollPanel(st, box) {
+    const p = CFG.puzzles[st.t.puzzle];
+    const key = `scroll-${st.t.id}`;
+    const M = CFG.mail.scroll;
+    const vars = { temple: st.t.name, puzzle: p.title };
+    const text = h("p", {}, Mail.enabled ? CFG.texts.scrollWait : CFG.texts.scrollNoMail);
+    const fallback = h("div", { class: "scroll-fallback" });
+    const showFallback = (withHelp) => {
+      if (fallback.childElementCount) return;
+      if (withHelp) fallback.append(h("p", { class: "muted" }, CFG.texts.scrollMissing));
+      fallback.append(h("a", { class: "btn" + (withHelp ? " ghost" : " primary big"), href: pageUrl(p.page) }, withHelp ? "Abrir el pergamino aquí" : "Abrir el pergamino"));
+    };
+    box.append(h("div", { class: "eyebrow" }, `Santuario ${st.i + 1} de 3 · Pergamino sellado`), h("h3", {}, p.title), text, fallback,
+      st.t.puzzle === "cipher" ? forestCodeForm(st) : codeForm(st));
+    sendOnce(key, () => ({
+      to: Mail.player,
+      subject: fill(M.subject, vars),
+      html: Mail.layout({ eyebrow: M.eyebrow, title: p.title, paragraphs: M.lines.map((l) => fill(l, vars)), button: { label: M.button, url: pageUrl(p.page) }, footer: M.footer })
+    })).then((res) => {
+      if (res === "off") { text.textContent = CFG.texts.scrollNoMail; showFallback(false); return; }
+      if (res === "failed") { showFallback(true); return; }
+      if (res === "pending") return;
+      const wait = Math.max(0, 60000 - (Date.now() - (state.mail[key] || Date.now())));
+      const timer = setTimeout(() => showFallback(true), wait);
+      viewCleanup.push(() => clearTimeout(timer));
+    });
+  }
+  function codeForm(st) {
+    const p = CFG.puzzles[st.t.puzzle];
+    const input = h("input", { class: "field", placeholder: "Palabra del sello", autocomplete: "off", autocapitalize: "characters", spellcheck: "false" });
+    return h("div", { class: "question" },
+      h("p", {}, CFG.texts.codePrompt),
+      h("form", {
+        class: "answer-row",
+        onsubmit: (e) => {
+          e.preventDefault();
+          if (normalize(input.value) !== normalize(p.code)) { Sound.synth("error"); shake(input); toast("El sello no responde a esa palabra."); return; }
+          input.blur();
+          completePuzzle(st);
+        }
+      }, input, h("button", { class: "btn primary", type: "submit" }, "Pronunciar")));
+  }
+  const signalKey = (name) => `${CFG.storageKey}:puzzle:${name}`;
+  function readSignal(name) {
+    try { return JSON.parse(localStorage.getItem(signalKey(name)) || "null"); } catch (e) { return null; }
+  }
+  let completing = false;
+  async function completePuzzle(st, auto) {
+    const ts = state.temples[st.t.id];
+    if (ts.puzzle || completing) return;
+    completing = true;
+    const p = CFG.puzzles[st.t.puzzle];
+    const hint = !!(readSignal(st.t.puzzle) || {}).hint;
+    ts.puzzle = true;
+    ts.puzzleHint = hint;
+    if (st.t.puzzle === "cipher") ts.cipherSolved = true;
+    save();
+    Sound.unlock();
+    Sound.synth("secret");
+    addRupees(hint ? CFG.puzzleReward - CFG.hintPenalty : CFG.puzzleReward, p.title);
+    addLog(`Superaste ${p.title}`);
+    if (st.t.puzzle === "cipher") {
+      addLog("El gran guardián despertó");
+      if (!state.forestDone) { state.forestDone = true; save(); addRupees(CFG.forestReward, "El Bosque Perdido"); addLog("Saliste del Bosque Perdido"); }
+    }
+    await banner(auto ? "El pergamino se ha cumplido" : "Sello roto", st.t.puzzle === "cipher" ? "El gran guardián despierta" : "El guardián te espera");
+    completing = false;
+    ambient();
+    if (document.getElementById("view")) renderView();
+  }
+  function checkSignals() {
+    const st = currentStage();
+    if (st.kind !== "puzzle" || st.t.puzzle === "cipher") return;
+    if (readSignal(st.t.puzzle)) completePuzzle(st, true);
   }
 
   function sensorWidget(st) {
@@ -705,6 +823,7 @@
     state.mapReveal = st.t.id;
     addLog(`Descubriste el ${st.t.name}`);
     save();
+    alertMail(`arrive-${st.t.id}`, fill(CFG.mail.alerts.arrive, { temple: st.t.name }), [`Llegó al ${st.t.name}. El pergamino con ${CFG.puzzles[st.t.puzzle].title} va en camino a su correo.`]);
     Sound.synth("secret");
     await banner("Santuario descubierto", st.t.name, 3200);
     tab = "map";
@@ -759,6 +878,9 @@
       st.s.done = true;
       addLog(`Obtuviste el ${st.t.fragmentName}`);
       save();
+      const photoQ = st.t.proof.find((p) => p.type === "photo");
+      alertMail(`fragment-${st.t.id}`, fill(CFG.mail.alerts.fragment, { fragment: st.t.fragmentName }),
+        st.t.proof.map((p) => `${p.prompt} ${st.s.answered[p.id]}`), photoQ ? `${st.t.id}-${photoQ.id}` : null);
       fragmentCeremony(st.t).then(() => { ambient(); renderView(); });
     } else {
       renderView();
@@ -847,6 +969,7 @@
         action = done ? photoThumb(`side-${q.id}`) : photoInput(`side-${q.id}`, "Capturar prueba", () => {
           state.side.quests[q.id] = true;
           save();
+          alertMail(`side-${q.id}`, fill(CFG.mail.alerts.side, { quest: q.title }), [q.text], `side-${q.id}`);
           Sound.synth("secret");
           addRupees(q.reward, q.title);
           renderView();
@@ -887,14 +1010,15 @@
     next();
   }
 
-  function openPuzzle(st) {
-    const p = CFG.puzzles[st.t.puzzle];
-    const o = overlay("puzzle-overlay");
-    Sound.play("puzzle");
+  function runPuzzlePage(name) {
+    const p = CFG.puzzles[name];
+    const t = CFG.temples.find((x) => x.puzzle === name);
+    if (!p || !t) { root.append(h("p", { class: "puzzle-intro" }, "Este pergamino no existe.")); return; }
+    document.title = p.title;
     const body = h("div", { class: "puzzle-body" });
     const ctrl = { hintUsed: false, useHint: () => {} };
     const hintBtn = h("button", {
-      class: "link",
+      class: "link hidden",
       onclick: () => {
         if (ctrl.hintUsed) return;
         modal("¿Pedir una pista?", h("p", {}, `La pista reduce la recompensa en ${CFG.hintPenalty} rupias.`), [
@@ -903,30 +1027,46 @@
         ]);
       }
     }, "Pedir una pista");
-    o.append(h("div", { class: "puzzle-wrap" },
-      h("div", { class: "puzzle-head" },
-        h("div", {}, h("div", { class: "eyebrow" }, `Santuario ${st.i + 1} · Prueba`), h("h2", {}, p.title)),
-        h("button", { class: "icon-btn", onclick: () => { o.close(); ambient(); } }, "✕")),
-      h("p", { class: "puzzle-intro" }, p.intro), body, h("div", { class: "puzzle-foot" }, hintBtn)));
-    const done = () => {
-      st.s.puzzleHint = ctrl.hintUsed;
-      if (st.t.puzzle === "cipher") st.s.cipherSolved = true;
-      else st.s.puzzle = true;
-      save();
+    const back = h("a", { class: "btn ghost", href: BASE }, CFG.pages.back);
+    const start = h("button", {
+      class: "btn primary big",
+      onclick: () => {
+        Sound.unlock();
+        Sound.play("puzzle");
+        Sound.synth("whoosh");
+        start.remove();
+        hintBtn.classList.remove("hidden");
+        if (name === "light") lightPuzzle(body, ctrl, done);
+        else if (name === "song") songPuzzle(body, ctrl, done);
+        else cipherPuzzle(body, ctrl, done);
+      }
+    }, "Romper el sello");
+    const foot = h("div", { class: "puzzle-foot" }, hintBtn);
+    root.append(h("div", { class: "puzzle-wrap page" },
+      h("div", { class: "puzzle-head" }, h("div", {}, h("div", { class: "eyebrow" }, `Pergamino del ${t.name}`), h("h2", {}, p.title))),
+      h("p", { class: "puzzle-intro" }, p.intro), start, body, foot));
+    function done() {
+      try { localStorage.setItem(signalKey(name), JSON.stringify({ hint: ctrl.hintUsed, t: Date.now() })); } catch (e) {}
       Sound.synth("secret");
-      addRupees(ctrl.hintUsed ? CFG.puzzleReward - CFG.hintPenalty : CFG.puzzleReward, p.title);
-      addLog(`Resolviste ${p.title}`);
       hintBtn.remove();
-      setTimeout(async () => {
-        o.close();
-        await banner("Sello roto", st.t.puzzle === "cipher" ? "El mensaje ha sido descifrado" : "Se ha revelado un acertijo");
-        ambient();
-        renderView();
-      }, 2200);
-    };
-    if (st.t.puzzle === "light") lightPuzzle(body, ctrl, done);
-    else if (st.t.puzzle === "song") songPuzzle(body, ctrl, done);
-    else cipherPuzzle(body, ctrl, done);
+      setTimeout(() => {
+        if (name === "cipher") {
+          const link = h("a", { class: "link", href: pageUrl("bosque") }, CFG.pages.forestFallback);
+          link.style.visibility = "hidden";
+          setTimeout(() => { link.style.visibility = "visible"; }, 45000);
+          foot.append(link);
+          return;
+        }
+        const reveal = h("section", { class: "card seal-reveal" },
+          h("div", { class: "eyebrow" }, CFG.pages.reveal),
+          h("div", { class: "seal-code" }, p.code),
+          h("p", { class: "muted" }, CFG.pages.revealHelp),
+          back);
+        foot.append(reveal);
+        Sound.synth("item");
+        setTimeout(() => reveal.scrollIntoView({ behavior: "smooth", block: "center" }), 100);
+      }, 1600);
+    }
   }
 
   function lightPuzzle(body, ctrl, done) {
@@ -1108,7 +1248,6 @@
           notation.textContent = melody.map((x) => CFG.notes[x].label).join("   ");
           status.textContent = "La piedra aúlla contigo. La canción ahora es tuya.";
           stone.classList.add("awake");
-          addLog("Aprendiste la canción de la piedra aullante");
           done();
         } else {
           status.textContent = "La piedra responde... y su canción continúa.";
@@ -1182,12 +1321,8 @@
         onsubmit: async (e) => {
           e.preventDefault();
           if (normalize(input.value) !== normalize(CFG.forestCode)) { Sound.synth("error"); shake(input); toast("Ese nombre no despierta al guardián."); return; }
-          st.s.puzzle = true;
-          addLog("El gran guardián despertó");
-          save();
-          Sound.synth("secret");
-          await banner("El gran guardián despierta", "Se ha revelado el último acertijo");
-          renderView();
+          input.blur();
+          completePuzzle(st);
         }
       }, input, h("button", { class: "btn primary", type: "submit" }, "Pronunciar")));
   }
@@ -1385,6 +1520,9 @@
     state.finalDone = true;
     addLog("Reuniste la Trifuerza");
     save();
+    const L = CFG.letter;
+    sendOnce("letter", () => ({ to: Mail.player, subject: tx(CFG.mail.letterSubject), html: Mail.letter({ title: tx(L.title), paragraphs: L.paragraphs.map(tx), signature: tx(L.signature) }) }));
+    alertMail("final", fill(CFG.mail.alerts.final, {}), [`Rupias ganadas: ${state.rupees}. Gastadas: ${state.spent}.`]);
     stage.innerHTML = "";
     await showBooks(stage, o);
   }
@@ -1463,7 +1601,11 @@
   function companionTools(container) {
     const st = currentStage();
     const tools = [];
-    if (st.kind === "puzzle") tools.push(["Resolver la prueba actual", () => { st.s.cipherSolved = true; st.s.puzzle = true; save(); }]);
+    if (st.kind === "puzzle") {
+      tools.push(["Resolver la prueba actual", () => { closeAll(); completePuzzle(st); return true; }]);
+      tools.push(["Reenviar el pergamino", () => { delete state.mail[`scroll-${st.t.id}`]; save(); }]);
+      tools.push(["Abrir el pergamino en esta tableta", () => { location.href = pageUrl(CFG.puzzles[st.t.puzzle].page); return true; }]);
+    }
     if (st.kind === "travel") tools.push(["Forzar llegada al santuario", () => { closeAll(); arrive(st); return true; }]);
     if (st.kind === "proof") tools.push(["Completar la pregunta actual", () => {
       const q = st.t.proof.find((p) => st.s.answered[p.id] === undefined);
@@ -1492,8 +1634,20 @@
     ]);
   }
 
-  window.addEventListener("storage", (e) => { if (e.key === CFG.storageKey + ":forest") { checkForest(); renderView(); } });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkForest(); if (document.getElementById("view")) renderView(); } });
+  if (PAGE) {
+    runPuzzlePage(PAGE);
+    return;
+  }
+  window.addEventListener("storage", (e) => {
+    if (!e.key || !e.key.startsWith(CFG.storageKey + ":")) return;
+    checkForest();
+    if (document.getElementById("view")) { checkSignals(); renderView(); }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    checkForest();
+    if (document.getElementById("view")) { checkSignals(); renderView(); }
+  });
   checkForest();
   document.title = titleText();
   runIntro(!state.introDone);

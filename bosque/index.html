@@ -35,7 +35,9 @@
 <body>
 <div class="fireflies" id="ff"></div>
 <main class="forest" id="forest"></main>
-<script src="../config.js"></script>
+<script src="../secrets.js?v=7"></script>
+<script src="../mail.js?v=7"></script>
+<script src="../config.js?v=7"></script>
 <script>
 (() => {
   "use strict";
@@ -151,10 +153,30 @@
     [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => tone(f, 0.6, "triangle", 0.14, i * 0.1));
     forest.innerHTML = "";
     forest.append(el("div", "clearing", "Encontraste la salida"), el("h1", "", "El gran guardián"),
-      el("p", "", "Un árbol inmenso despierta al final del bosque. Con voz antigua, te susurra su nombre:"));
+      el("p", "", "Un árbol inmenso despierta al final del bosque. Con voz antigua, te susurra su nombre..."));
     await sleep(1800);
-    forest.append(el("div", "code", CFG.forestCode),
-      el("p", "", "Regresa a tu tableta y pronuncia su nombre."));
+    const Mail = window.LegendMail;
+    const M = CFG.mail.forest;
+    const reveal = () => forest.append(el("div", "code", CFG.forestCode), el("p", "", "Regresa a tu tableta y pronuncia su nombre."));
+    if (!Mail || !Mail.enabled || !Mail.player) return reveal();
+    const status = el("p", "", "...pero su voz es tan antigua que solo puede escribirla. Su nombre viaja ya hacia tu correo.");
+    forest.append(status);
+    let sent = false;
+    try { sent = localStorage.getItem(CFG.storageKey + ":forest-mail") === "1"; } catch (e) {}
+    if (!sent) {
+      sent = await Mail.send({
+        to: Mail.player,
+        subject: M.subject,
+        html: Mail.layout({ eyebrow: M.eyebrow, title: M.subject, paragraphs: M.lines, code: CFG.forestCode, footer: M.after })
+      });
+      if (sent) try { localStorage.setItem(CFG.storageKey + ":forest-mail", "1"); } catch (e) {}
+    }
+    if (!sent) { status.textContent = "Su voz no alcanzó tu correo, así que la escuchas tú misma:"; return reveal(); }
+    const more = el("button", "link", "¿No llegó? Escuchar su nombre aquí");
+    more.style.visibility = "hidden";
+    more.onclick = () => { more.remove(); reveal(); };
+    forest.append(more);
+    setTimeout(() => { more.style.visibility = "visible"; }, 60000);
   }
   intro();
 })();
