@@ -1022,15 +1022,16 @@
     const status = h("div", { class: "puzzle-status" }, "Toca la piedra para escuchar su canción.");
     const dots = h("div", { class: "song-dots" });
     const notation = h("div", { class: "song-notation" });
-    const stone = h("button", { class: "howl-stone", onclick: () => playStone() }, h("span", {}, "Escuchar la piedra"));
+    const glyph = h("b", { class: "stone-glyph" });
+    const stone = h("button", { class: "howl-stone", onclick: () => playStone() }, glyph, h("span", {}, "Escuchar la piedra"));
     const keys = ["up", "left", "right", "down", "a"];
     const pad = h("div", { class: "ocarina" }, keys.map((k) => h("button", { class: `note note-${k}`, "data-key": k, onclick: () => press(k) }, CFG.notes[k].label)));
     body.append(stone, dots, status, pad, notation);
     const target = () => melody.slice(0, rounds[Math.min(round, rounds.length - 1)]);
-    const flash = (k) => {
+    const flash = (k, ms = 380) => {
       const b = pad.querySelector(`[data-key="${k}"]`);
       b.classList.add("on");
-      setTimeout(() => b.classList.remove("on"), 380);
+      setTimeout(() => b.classList.remove("on"), ms);
     };
     function renderDots() {
       dots.innerHTML = "";
@@ -1047,13 +1048,16 @@
       status.textContent = "La piedra canta...";
       for (const k of target()) {
         Sound.note(k);
+        flash(k, 480);
+        glyph.textContent = CFG.notes[k].label;
         stone.classList.add("pulse");
-        await sleep(320);
+        await sleep(480);
         stone.classList.remove("pulse");
-        await sleep(260);
+        glyph.textContent = "";
+        await sleep(300);
       }
       stone.classList.remove("singing");
-      status.textContent = "Ahora tú. Repite la canción en la ocarina.";
+      status.textContent = "Ahora tú. Repite la canción en la ocarina: escúchala o fíjate qué botones brillaron.";
       busy = false;
     }
     function press(k) {

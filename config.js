@@ -90,7 +90,7 @@ window.LEGEND_CONFIG = {
     },
     song: {
       title: "La Piedra Aullante",
-      intro: "Una piedra antigua guarda una canción. Escúchala y repítela en la ocarina. Cada vez será más larga. Guárdala bien en tu memoria: la volverás a necesitar.",
+      intro: "Una piedra antigua guarda una canción. Escúchala, mira qué notas se iluminan y repítela en la ocarina. Cada vez será más larga. Guárdala bien en tu memoria: la volverás a necesitar.",
       rounds: [3, 4, 6]
     },
     cipher: {

@@ -226,6 +226,7 @@ input { font: inherit; }
 .howl-stone { width: 150px; height: 180px; border: 0; border-radius: 48% 48% 40% 40% / 60% 60% 35% 35%; background: radial-gradient(circle at 40% 30%, #4b5a5e, #1c2427 70%); box-shadow: inset 0 -12px 30px rgba(0, 0, 0, 0.6), 0 10px 30px rgba(0, 0, 0, 0.6); display: grid; place-items: center; color: rgba(223, 246, 255, 0.75); font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; padding: 20px; position: relative; transition: box-shadow 0.25s; }
 .howl-stone::before { content: ""; position: absolute; top: 34%; width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(95, 225, 255, 0.3); }
 .howl-stone span { margin-top: 60px; }
+.stone-glyph { position: absolute; top: 34%; width: 46px; height: 46px; display: grid; place-items: center; font-size: 26px; color: var(--gold); text-shadow: 0 0 12px var(--gold); pointer-events: none; }
 .howl-stone.singing::before { border-color: var(--cyan); box-shadow: 0 0 16px var(--cyan); }
 .howl-stone.pulse { box-shadow: inset 0 -12px 30px rgba(0, 0, 0, 0.6), 0 0 40px rgba(95, 225, 255, 0.6); }
 .howl-stone.awake { box-shadow: inset 0 -12px 30px rgba(0, 0, 0, 0.6), 0 0 50px rgba(241, 201, 107, 0.7); }
