@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030a06">
+<title>El Bosque Perdido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+  body { background: radial-gradient(circle at 50% 30%, #0f2a17, #030a06 70%); min-height: 100vh; overflow-x: hidden; }
+  .forest { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 30px 18px calc(30px + env(safe-area-inset-bottom)); text-align: center; position: relative; }
+  .forest h1 { font-family: var(--title); color: #d7f5c8; font-size: clamp(26px, 8vw, 40px); margin: 0; text-shadow: 0 0 20px rgba(140, 230, 120, 0.4); }
+  .forest p { color: #a9c9a0; line-height: 1.55; max-width: 420px; margin: 0; }
+  .clearing { font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: #7fd36b; }
+  .paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(100%, 420px); }
+  .path { height: 170px; border-radius: 60px 60px 12px 12px; border: 1px solid rgba(140, 230, 120, 0.3); background: linear-gradient(180deg, rgba(0, 0, 0, 0.8), rgba(30, 70, 35, 0.5)); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; padding: 14px 6px; color: #d7f5c8; transition: all 0.25s; }
+  .path .sym { font-size: 30px; color: var(--gold); text-shadow: 0 0 10px rgba(241, 201, 107, 0.6); }
+  .path small { font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.7; }
+  .path.sel { border-color: var(--gold); box-shadow: 0 0 24px rgba(241, 201, 107, 0.35); background: linear-gradient(180deg, rgba(0, 0, 0, 0.6), rgba(90, 80, 30, 0.5)); }
+  .fireflies span { position: fixed; width: 4px; height: 4px; border-radius: 50%; background: #e9ffa8; box-shadow: 0 0 10px #e9ffa8; animation: drift 9s ease-in-out infinite; opacity: 0; pointer-events: none; }
+  @keyframes drift { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(40px, -120px); } }
+  .lost { animation: lost 1s ease; }
+  @keyframes lost { 30% { filter: blur(6px) brightness(0.4); transform: scale(0.97); } }
+  .code { font-family: var(--title); font-size: 64px; letter-spacing: 0.3em; color: var(--gold); text-shadow: 0 0 30px rgba(241, 201, 107, 0.8); animation: fadeIn 2s ease; }
+  @keyframes fadeIn { from { opacity: 0; filter: blur(10px); } }
+  .steps { display: flex; gap: 8px; }
+  .steps i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #7fd36b; }
+  .steps i.on { background: #7fd36b; box-shadow: 0 0 8px #7fd36b; }
+</style>
+</head>
+<body>
+<div class="fireflies" id="ff"></div>
+<main class="forest" id="forest"></main>
+<script src="../config.js"></script>
+<script>
+(() => {
+  "use strict";
+  const CFG = window.LEGEND_CONFIG;
+  const forest = document.getElementById("forest");
+  const melody = CFG.melody;
+  const keys = Object.keys(CFG.notes);
+  let ctx = null, music = null, step = 0, choice = null, busy = false;
+
+  for (let i = 0; i < 18; i++) {
+    const f = document.createElement("span");
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.top = 30 + Math.random() * 70 + "vh";
+    f.style.animationDelay = Math.random() * 9 + "s";
+    document.getElementById("ff").append(f);
+  }
+
+  function unlock() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!ctx && AC) ctx = new AC();
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    if (!music && CFG.audio.forest) {
+      music = new Audio(CFG.audio.forest.src);
+      music.loop = true;
+      music.volume = CFG.audio.forest.volume ?? 0.6;
+      music.play().catch(() => {});
+    }
+  }
+  function tone(freq, dur, type, gain, when) {
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (when || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine";
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gain || 0.3, t0 + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  const note = (k) => { tone(CFG.notes[k].freq, 0.6, "sine", 0.3); tone(CFG.notes[k].freq * 2, 0.45, "triangle", 0.05); };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+
+  function intro() {
+    forest.innerHTML = "";
+    forest.append(el("div", "clearing", "Has entrado al"), el("h1", "", "Bosque Perdido"),
+      el("p", "", "Quienes entran sin conocer la canción, se pierden para siempre. En cada claro hay tres caminos, y cada uno canta una nota distinta."),
+      el("p", "", "Toca un camino para escucharlo. Avanza solo por el que siga la canción que la piedra te enseñó. Si te equivocas, el bosque te regresará al inicio."));
+    const b = el("button", "btn primary big", "Adentrarse en el bosque");
+    b.style.maxWidth = "420px";
+    b.onclick = () => { unlock(); clearing(); };
+    forest.append(b);
+  }
+  function clearing() {
+    choice = null;
+    forest.innerHTML = "";
+    const steps = el("div", "steps");
+    melody.forEach((_, i) => steps.append(el("i", i < step ? "on" : "")));
+    forest.append(el("div", "clearing", `Claro ${step + 1}`), steps);
+    const correct = melody[step];
+    const others = shuffle(keys.filter((k) => k !== correct)).slice(0, 2);
+    const options = shuffle([correct, ...others]);
+    const paths = el("div", "paths");
+    const go = el("button", "btn primary big", "Tomar este camino");
+    go.style.maxWidth = "420px";
+    go.disabled = true;
+    options.forEach((k) => {
+      const p = el("button", "path");
+      p.append(el("span", "sym", CFG.notes[k].label), el("small", "", "Escuchar"));
+      p.onclick = () => {
+        unlock();
+        note(k);
+        choice = k;
+        paths.querySelectorAll(".path").forEach((x) => x.classList.remove("sel"));
+        p.classList.add("sel");
+        go.disabled = false;
+      };
+      paths.append(p);
+    });
+    go.onclick = () => advance();
+    forest.append(el("p", "", "¿Qué camino sigue la canción?"), paths, go);
+  }
+  async function advance() {
+    if (busy || !choice) return;
+    busy = true;
+    if (choice === melody[step]) {
+      tone(1174.66, 0.4, "triangle", 0.12);
+      step++;
+      busy = false;
+      if (step >= melody.length) return exit();
+      clearing();
+    } else {
+      tone(146.8, 0.5, "sawtooth", 0.08);
+      tone(110, 0.5, "sawtooth", 0.07, 0.1);
+      forest.classList.add("lost");
+      forest.innerHTML = "";
+      forest.append(el("h1", "", "Te perdiste..."), el("p", "", "La niebla te envuelve y el bosque te regresa a la entrada."));
+      await sleep(2600);
+      forest.classList.remove("lost");
+      step = 0;
+      busy = false;
+      clearing();
+    }
+  }
+  async function exit() {
+    try { localStorage.setItem(CFG.storageKey + ":forest", "1"); } catch (e) {}
+    [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => tone(f, 0.6, "triangle", 0.14, i * 0.1));
+    forest.innerHTML = "";
+    forest.append(el("div", "clearing", "Encontraste la salida"), el("h1", "", "El gran guardián"),
+      el("p", "", "Un árbol inmenso despierta al final del bosque. Con voz antigua, te susurra su nombre:"));
+    await sleep(1800);
+    forest.append(el("div", "code", CFG.forestCode),
+      el("p", "", "Regresa a tu tableta y pronuncia su nombre."));
+  }
+  intro();
+})();
+</script>
+</body>
+</html>

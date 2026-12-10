@@ -1,0 +1,189 @@
+window.LEGEND_CONFIG = {
+  heroName: "Litay",
+  horseName: "Epona",
+  logoSrc: null,
+  companionCode: "EPONA",
+  storageKey: "legend-of-litai",
+  schemaVersion: 1,
+  arrivalRadiusMeters: 80,
+  puzzleReward: 30,
+  hintPenalty: 15,
+  forestReward: 10,
+  forestCode: "DEKU",
+  cipherKey: "MIDNA",
+
+  audio: {
+    intro: { src: "audio/intro.mp3", start: 0, end: null, loop: true, volume: 0.9 },
+    slate: { src: "audio/slate.mp3", start: 0, end: null, loop: true, volume: 0.55 },
+    puzzle: { src: "audio/puzzle.mp3", start: 0, end: null, loop: true, volume: 0.6 },
+    shrine: { src: "audio/shrine.mp3", start: 0, end: null, loop: true, volume: 0.6 },
+    forest: { src: "../audio/forest.mp3", start: 0, end: null, loop: true, volume: 0.6 },
+    final: { src: "audio/final.mp3", start: 0, end: null, loop: true, volume: 0.9 }
+  },
+
+  notes: {
+    a: { label: "A", freq: 293.66 },
+    down: { label: "▼", freq: 349.23 },
+    right: { label: "▶", freq: 440.0 },
+    left: { label: "◀", freq: 493.88 },
+    up: { label: "▲", freq: 587.33 }
+  },
+  melody: ["up", "right", "a", "left", "down", "up"],
+
+  intro: [
+    "Hace mucho tiempo, en la tierra de León...",
+    "...nació una heroína.",
+    "Hoy, en el día de su nacimiento, un tesoro fue sellado.",
+    "Su poder se dividió en tres fragmentos sagrados.",
+    "Valor.   Sabiduría.   Poder.",
+    "Solo quien los reúna podrá romper el sello.",
+    "Tu leyenda comienza hoy."
+  ],
+  awakenLine: "Despierta, {hero}.",
+
+  bootLines: [
+    "Tableta Sheikah: sincronizando con la heroína...",
+    "Fragmentos de la Trifuerza detectados: 0 de 3",
+    "Mapa de León: cubierto por la niebla",
+    "Sistema listo."
+  ],
+
+  mainQuest: {
+    title: "La Trifuerza dividida",
+    summary: "Reúne los tres fragmentos para romper el sello y descubrir tu regalo."
+  },
+
+  briefing: [
+    "Tres santuarios de León guardan los fragmentos de la Trifuerza.",
+    "Cada santuario está sellado: primero resuelve su prueba y se revelará un acertijo que describe el lugar.",
+    "Tú decides el rumbo. Tu compañero será tu fiel {horse}: conoce los caminos, pero no puede decirte a dónde ir. Él solo te lleva.",
+    "Cuando llegues, la Piedra Sheikah lo sabrá. El guardián te hará preguntas y, si respondes bien, obtendrás el fragmento.",
+    "Cada prueba superada te da rupias. Una rupia vale un peso, y puedes gastarlas con el Mercader.",
+    "Solo cuando reúnas la Trifuerza completa sabrás qué guarda el sello."
+  ],
+
+  texts: {
+    travelHelp: "Cuando sepas a dónde ir, díselo a {horse}, tu compañero. La piedra vibrará más fuerte mientras más te acerques.",
+    wrong: "El guardián guarda silencio. Inténtalo de nuevo.",
+    finalReady: "Los tres fragmentos brillan en tu tableta. Es momento de reunirlos.",
+    finalLines: [
+      "Has reunido la Trifuerza.",
+      "El sello se rompe...",
+      "Los tres fragmentos guardaban tres tomos sagrados."
+    ],
+    completeTitle: "La leyenda ha sido escrita",
+    delivery: "Los tomos viajan desde tierras lejanas. La Encyclopedia llega el sábado 12 de diciembre; Hyrule Historia y Art & Artifacts llegan el martes 15 de diciembre."
+  },
+
+  puzzles: {
+    light: {
+      title: "El Sello de Luz",
+      intro: "La puerta del primer santuario está sellada. Toca las piedras para girarlas y guía la luz hasta los tres triángulos. Solo cuando los tres brillen al mismo tiempo, el sello revelará el camino.",
+      grid: [
+        [6, 6, 9, 10, 12],
+        [6, 13, 7, 9, 5],
+        [9, 5, 6, 6, 10],
+        [5, 3, 14, 9, 9],
+        [7, 3, 5, 10, 1]
+      ],
+      hintCells: [[1, 1], [2, 1], [3, 2], [2, 3]]
+    },
+    song: {
+      title: "La Piedra Aullante",
+      intro: "Una piedra antigua guarda una canción. Escúchala y repítela en la ocarina. Cada vez será más larga. Guárdala bien en tu memoria: la volverás a necesitar.",
+      rounds: [3, 4, 6]
+    },
+    cipher: {
+      title: "El Mensaje del Crepúsculo",
+      intro: "Un mensaje fue cifrado con un nombre. Escribe ese nombre como llave para descifrarlo.",
+      clue: "La llave es el nombre de quien viajó en tu sombra: la princesa que no era de este mundo.",
+      hint: "En el Crepúsculo, ella iba montada sobre tu lomo de lobo.",
+      plain: "EL BOSQUE PERDIDO VIVE EN ESTA MISMA TIERRA. AGREGA /BOSQUE AL FINAL DE LA DIRECCION DE ESTA TABLETA.",
+      codePrompt: "Cuando salgas del bosque, conocerás el nombre del gran guardián. Escríbelo aquí."
+    }
+  },
+
+  temples: [
+    {
+      id: "t1",
+      name: "Santuario de las Pampas",
+      fragment: "valor",
+      fragmentName: "Fragmento del Valor",
+      color: "#47c46b",
+      puzzle: "light",
+      coords: { lat: 21.1579015, lng: -101.6967459 },
+      riddle: "Hubo un tiempo en que tu compañero no podía respirar el aire de Hyrule. Cuando por fin sanó, su primera aventura fue contigo: un banquete digno de reyes, en una gran plaza, servido por los guardianes de la bestia de las pampas. Regresa al lugar donde celebraron que él volvió a respirar.",
+      proofIntro: "Los guardianes de la bestia de las pampas solo entregan el fragmento a quien recuerda el banquete.",
+      proof: [
+        { id: "dish", type: "text", prompt: "¿Qué platillo eligió la heroína aquel día?", accept: ["rib", "ribay", "ribai", "ribeye"], hint: "Tu compañero pidió el pez del río. Tú elegiste un corte de la bestia.", reward: 50 },
+        { id: "drink", type: "text", prompt: "¿Y con qué elixir lo acompañó?", accept: ["rusa"], hint: "Tu compañero bebió agua de quina. El tuyo llevaba limón, sal, chile y burbujas.", reward: 50 }
+      ]
+    },
+    {
+      id: "t2",
+      name: "Santuario del Elixir Verde",
+      fragment: "sabiduria",
+      fragmentName: "Fragmento de la Sabiduría",
+      color: "#4a8df0",
+      puzzle: "song",
+      coords: { lat: 21.1133405, lng: -101.6347508 },
+      riddle: "En un rincón que ningún mapa de Hyrule ha registrado, la heroína descubrió su elixir sagrado: hilos verdes bañados en limón y fuego, coronados con nieve de queso. Regresa al lugar donde lo probaste por primera vez.",
+      proofIntro: "Este santuario no aparece en ningún mapa, pero tiene un guardián. Pide tu ofrenda favorita y responde.",
+      proof: [
+        { id: "sign", type: "text", any: true, prompt: "El santuario tiene un nombre escrito. ¿Qué dice el letrero?", reward: 50 },
+        { id: "elixir", type: "text", prompt: "Solo quien nombra el elixir recibe el fragmento. ¿Cuál es el ingrediente principal de tu ofrenda favorita?", accept: ["pepin"], hint: "Es verde, se corta como espagueti y no lleva piña ni cebolla.", reward: 50 }
+      ]
+    },
+    {
+      id: "t3",
+      name: "Santuario del Árbol Guardián",
+      fragment: "poder",
+      fragmentName: "Fragmento del Poder",
+      color: "#e0563f",
+      puzzle: "cipher",
+      coords: null,
+      mapFallback: { lat: 21.1175, lng: -101.6395 },
+      riddle: "Tu último santuario no está en tierras lejanas. Búscalo donde un guardián frondoso vigila en silencio, ahí donde la heroína y su compañero descansan y miran pasar el tiempo.",
+      proofIntro: "Párate en el rincón desde donde se ve al guardián frondoso.",
+      proof: [
+        { id: "stone", type: "text", prompt: "¿De qué piedra está hecho el muro que protege el santuario?", accept: ["cantera"], hint: "Es la piedra labrada típica de las construcciones del Bajío.", reward: 50 },
+        { id: "guardian", type: "photo", prompt: "Captura la imagen del guardián frondoso desde el santuario.", reward: 50 }
+      ]
+    }
+  ],
+
+  sideQuests: [
+    { id: "coffee", type: "photo", title: "La poción del viajero", text: "Toda heroína necesita energía. Consigue un café con tu compañero y captura la poción como prueba.", reward: 25 },
+    { id: "beer", type: "photo", title: "La taberna de la plaza", text: "Ya que andan por la gran plaza, hagan una parada en la taberna como la otra vez y brinden con una cerveza. Captura el brindis como prueba.", reward: 25 },
+    { id: "together", type: "photo", title: "El recuerdo de la aventura", text: "Las leyendas se escriben, pero también se retratan. Tómense una foto juntos durante el día.", reward: 20 },
+    { id: "oracle", type: "oracle", title: "Las preguntas del Oráculo", text: "El Oráculo pondrá a prueba lo que sabes del Crepúsculo. Solo tienes un intento por pregunta.", reward: 30 }
+  ],
+
+  oracle: [
+    { q: "En Twilight Princess, ¿en qué animal se transforma Link dentro del Crepúsculo?", options: ["Zorro", "Lobo", "Halcón", "Perro"], answer: 1, reward: 10 },
+    { q: "¿Cómo se llama la aldea donde vive Link al inicio de Twilight Princess?", options: ["Kakariko", "Hatelia", "Ordon", "Kokiri"], answer: 2, reward: 10 },
+    { q: "¿Quién usurpó el trono del Crepúsculo y maldijo a Midna?", options: ["Ganondorf", "Zant", "Ghirahim", "Vaati"], answer: 1, reward: 10 }
+  ],
+
+  shop: [
+    { id: "miniso", custom: true, name: "Tesoro de Miniso", text: "Canjea las rupias que quieras en Miniso. Una rupia vale un peso." },
+    { id: "takis", name: "Takis de fuego", price: 30, text: "Botín picante para el santuario final." },
+    { id: "snack", name: "Botana misteriosa", price: 30, text: "Tu compañero elige. Confía en él." }
+  ],
+
+  books: [
+    { fragment: "valor", fragmentName: "Fragmento del Valor", title: "Hyrule Historia", text: "La historia y la cronología de Hyrule.", color: "#47c46b" },
+    { fragment: "sabiduria", fragmentName: "Fragmento de la Sabiduría", title: "Encyclopedia", text: "Todo lo que existe en Hyrule, objeto por objeto.", color: "#4a8df0" },
+    { fragment: "poder", fragmentName: "Fragmento del Poder", title: "Art & Artifacts", text: "Treinta años de arte de la leyenda.", color: "#e0563f" }
+  ],
+  collectionName: "The Legend of Zelda: Goddess Collection",
+
+  letter: {
+    title: "Para la heroína",
+    paragraphs: [
+      "Escribe aquí tu carta, Alonso.",
+      "Cada párrafo va en su propia línea de esta lista."
+    ],
+    signature: "Tu compañero de aventuras"
+  }
+};

@@ -1,0 +1,9 @@
+{
+  "name": "La Leyenda",
+  "short_name": "La Leyenda",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#04080c",
+  "theme_color": "#04080c"
+}

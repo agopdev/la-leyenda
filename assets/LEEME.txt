@@ -1,0 +1,1 @@
+Coloca aquí logo.png (fondo transparente). Si no existe, se muestra un logo de texto.

@@ -1,0 +1,14 @@
+Coloca aquí los archivos de música (mp3). Si falta alguno, la página funciona en silencio en esa escena.
+
+intro.mp3   Intro en negro con las letras (estilo inicio de Breath of the Wild)
+slate.mp3   Música de fondo de la tableta, mapa y acertijos
+puzzle.mp3  Mientras resuelve una prueba
+shrine.mp3  Al llegar a un santuario y responder al guardián
+forest.mp3  El Bosque Perdido (página /bosque)
+final.mp3   Ceremonia de la Trifuerza y revelación de los libros
+
+Para recortar una canción, edita config.js > audio:
+  start: segundo donde empieza
+  end:   segundo donde termina (null = hasta el final)
+  loop:  true para repetir entre start y end
+  volume: 0 a 1
