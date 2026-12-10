@@ -146,7 +146,11 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!this.ctx) {
+        if (navigator.audioSession) try { navigator.audioSession.type = "playback"; } catch (e) {}
         this.ctx = new AC();
+        const wake = () => { if (this.ctx.state !== "running" && !document.hidden) this.ctx.resume().catch(() => {}); };
+        document.addEventListener("visibilitychange", wake);
+        document.addEventListener("pointerdown", wake, true);
         this.musicBus = this.ctx.createGain();
         this.musicBus.gain.value = state.musicVolume;
         this.musicBus.connect(this.ctx.destination);
@@ -457,7 +461,9 @@
   function logoNode() {
     const name = heroName();
     const size = `clamp(48px, ${Math.min(22, 110 / Math.max(name.length, 1)).toFixed(1)}vw, 120px)`;
-    const text = () => h("div", { class: "logo-text" }, h("small", {}, "La Leyenda de"), h("span", { style: { fontSize: size } }, name), h("em", {}, CFG.mainQuest.title));
+    const text = () => h("div", { class: "logo-text" },
+      h("div", { class: "logo-name", style: { fontSize: size } }, swordSvg(), h("small", {}, "La Leyenda de"), h("span", {}, name)),
+      h("em", {}, CFG.mainQuest.title));
     if (!CFG.logoSrc) return Promise.resolve(text());
     return new Promise((resolve) => {
       const img = new Image();
@@ -467,6 +473,19 @@
       img.onerror = () => resolve(text());
       img.src = CFG.logoSrc;
     });
+  }
+  function swordSvg() {
+    return s("svg", { viewBox: "0 0 40 220", class: "logo-sword", "aria-hidden": "true" },
+      s("defs", {},
+        s("linearGradient", { id: "blade", x1: 0, x2: 1 }, s("stop", { offset: 0, "stop-color": "#7f8c99" }), s("stop", { offset: 0.5, "stop-color": "#f4f8fb" }), s("stop", { offset: 1, "stop-color": "#8996a3" })),
+        s("linearGradient", { id: "hilt", x1: 0, x2: 0, y1: 0, y2: 1 }, s("stop", { offset: 0, "stop-color": "#6d5bd0" }), s("stop", { offset: 1, "stop-color": "#2c2470" }))),
+      s("polygon", { points: "15,62 25,62 25,196 20,214 15,196", fill: "url(#blade)", stroke: "#2b3138", "stroke-width": 1 }),
+      s("line", { x1: 20, y1: 66, x2: 20, y2: 200, stroke: "#9aa6b2", "stroke-width": 0.8 }),
+      s("path", { d: "M2 52 Q8 60 15 56 L25 56 Q32 60 38 52 L36 62 Q30 66 25 63 L15 63 Q10 66 4 62 Z", fill: "url(#hilt)", stroke: "#e8c467", "stroke-width": 1.2 }),
+      s("polygon", { points: "17,57 20,52 23,57 20,62", fill: "#f2cf6b" }),
+      s("rect", { x: 17, y: 20, width: 6, height: 32, rx: 2, fill: "url(#hilt)", stroke: "#e8c467", "stroke-width": 1 }),
+      s("circle", { cx: 20, cy: 14, r: 6, fill: "#f2cf6b", stroke: "#6e4b0c", "stroke-width": 1 })
+    );
   }
   function askNames(stage) {
     return new Promise((resolve) => {
@@ -537,13 +556,15 @@
       const a = (i / 24) * Math.PI * 2;
       ticks.push(s("line", { x1: 50 + Math.cos(a) * 40, y1: 50 + Math.sin(a) * 40, x2: 50 + Math.cos(a) * (i % 3 ? 44 : 47), y2: 50 + Math.sin(a) * (i % 3 ? 44 : 47) }));
     }
+    const tri = "translate(22.5 17.3) scale(0.55)";
     return s("svg", { viewBox: "0 0 100 100", class: "rune" },
-      s("circle", { cx: 50, cy: 50, r: 46, class: "rune-outer" }),
-      s("circle", { cx: 50, cy: 50, r: 34, class: "rune-inner" }),
-      s("g", { class: "rune-ticks" }, ticks),
-      s("polygon", { points: TRI.poder, transform: "translate(29 31) scale(0.42)", class: "rune-tri" }),
-      s("polygon", { points: TRI.sabiduria, transform: "translate(29 31) scale(0.42)", class: "rune-tri" }),
-      s("polygon", { points: TRI.valor, transform: "translate(29 31) scale(0.42)", class: "rune-tri" })
+      s("g", { class: "rune-spin" },
+        s("circle", { cx: 50, cy: 50, r: 46, class: "rune-outer" }),
+        s("circle", { cx: 50, cy: 50, r: 34, class: "rune-inner" }),
+        s("g", { class: "rune-ticks" }, ticks)),
+      s("polygon", { points: TRI.poder, transform: tri, class: "rune-tri" }),
+      s("polygon", { points: TRI.sabiduria, transform: tri, class: "rune-tri" }),
+      s("polygon", { points: TRI.valor, transform: tri, class: "rune-tri" })
     );
   }
   function showBriefing() {
