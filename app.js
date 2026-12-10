@@ -146,7 +146,7 @@
   }
 
   const Sound = {
-    ctx: null, musicBus: null, sfxBus: null, tracks: {}, current: null,
+    ctx: null, musicBus: null, sfxBus: null, tracks: {}, current: null, primed: false,
     unlock() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -164,6 +164,16 @@
         this.sfxBus.connect(this.ctx.destination);
       }
       if (this.ctx.state === "suspended") this.ctx.resume();
+      if (!this.primed) {
+        this.primed = true;
+        for (const name of Object.keys(CFG.audio)) {
+          if (name === "forest") continue;
+          const t = this.getTrack(name);
+          if (!t || t.broken) continue;
+          const p = t.el.play();
+          if (p && p.then) p.then(() => { if (this.current !== t) t.el.pause(); }).catch(() => {});
+        }
+      }
     },
     setVolume(v) {
       state.musicVolume = v;

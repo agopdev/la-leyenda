@@ -17,7 +17,7 @@ window.LEGEND_CONFIG = {
     slate: { src: "audio/slate.mp3", start: 0, end: null, loop: true, volume: 0.55 },
     puzzle: { src: "audio/puzzle.mp3", start: 0, end: null, loop: true, volume: 0.6 },
     shrine: { src: "audio/shrine.mp3", start: 0, end: null, loop: true, volume: 0.6 },
-    forest: { src: "../audio/forest.mp3", start: 0, end: null, loop: true, volume: 0.6 },
+    forest: { src: "audio/forest.mp3", start: 0, end: null, loop: true, volume: 0.6 },
     final: { src: "audio/final.mp3", start: 0, end: null, loop: true, volume: 0.9 }
   },
 

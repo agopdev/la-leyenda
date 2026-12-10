@@ -35,9 +35,9 @@
 <body>
 <div class="fireflies" id="ff"></div>
 <main class="forest" id="forest"></main>
-<script src="../secrets.js?v=7"></script>
-<script src="../mail.js?v=7"></script>
-<script src="../config.js?v=7"></script>
+<script src="../secrets.js?v=8"></script>
+<script src="../mail.js?v=8"></script>
+<script src="../config.js?v=8"></script>
 <script>
 (() => {
   "use strict";
@@ -64,7 +64,7 @@
     }
     if (ctx && ctx.state === "suspended") ctx.resume();
     if (!music && CFG.audio.forest) {
-      music = new Audio(CFG.audio.forest.src);
+      music = new Audio("../" + CFG.audio.forest.src);
       music.loop = true;
       music.volume = CFG.audio.forest.volume ?? 0.6;
       music.play().catch(() => {});
