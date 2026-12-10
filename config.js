@@ -13,7 +13,7 @@ window.LEGEND_CONFIG = {
   cipherKey: "MIDNA",
 
   audio: {
-    intro: { src: "audio/intro.mp3", start: 0, end: null, loop: true, volume: 0.9 },
+    intro: { src: "audio/intro.mp3", start: 0, end: null, loop: false, volume: 0.9 },
     slate: { src: "audio/slate.mp3", start: 0, end: null, loop: true, volume: 0.55 },
     puzzle: { src: "audio/puzzle.mp3", start: 0, end: null, loop: true, volume: 0.6 },
     shrine: { src: "audio/shrine.mp3", start: 0, end: null, loop: true, volume: 0.6 },
@@ -31,6 +31,8 @@ window.LEGEND_CONFIG = {
   melody: ["up", "right", "a", "left", "down", "up"],
 
   introLogoAt: 53,
+  awakenDelay: 9,
+  introVideo: { src: "assets/video/intro.mp4", opacity: 0.35, fadeIn: 1.5, loop: false },
   intro: [
     "Hace mucho tiempo, en la tierra de León...",
     "...nació una heroína.",

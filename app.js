@@ -57,6 +57,7 @@
       forestDone: false,
       side: { quests: {}, oracle: {} },
       mail: {},
+      geoEnabled: false,
       purchases: [],
       log: [],
       mapReveal: null,
@@ -305,14 +306,41 @@
     start() {
       if (!navigator.geolocation) { this.error = "unsupported"; this.emit(); return; }
       if (this.watchId !== null) return;
+      this.error = null;
+      if (!state.geoEnabled) { state.geoEnabled = true; save(); }
       this.watchId = navigator.geolocation.watchPosition(
-        (p) => { this.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; this.error = null; this.emit(); },
-        (e) => { this.error = e.code === 1 ? "denied" : "unavailable"; this.emit(); },
-        { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+        (p) => { this.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy || 0, at: Date.now() }; this.error = null; this.emit(); },
+        (e) => {
+          this.error = e.code === 1 ? "denied" : e.code === 3 ? "timeout" : "unavailable";
+          if (e.code === 1) this.stop();
+          this.emit();
+        },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 }
       );
+    },
+    stop() {
+      if (this.watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(this.watchId);
+      this.watchId = null;
+    },
+    restart() {
+      if (this.watchId === null) return;
+      this.stop();
+      this.start();
+    },
+    async autoStart() {
+      if (!navigator.geolocation || this.watchId !== null) return;
+      let granted = false;
+      try { granted = (await navigator.permissions.query({ name: "geolocation" })).state === "granted"; } catch (e) {}
+      if (granted || state.geoEnabled) this.start();
     },
     emit() { this.listeners.forEach((f) => f()); }
   };
+  const nearDistance = (pos, coords) => Math.max(0, distance(pos, coords) - Math.min(pos.acc || 0, 60));
+  function checkArrival() {
+    const st = currentStage();
+    if (st.kind !== "travel" || !st.t.coords || !Geo.pos || !document.getElementById("view")) return;
+    if (nearDistance(Geo.pos, st.t.coords) <= CFG.arrivalRadiusMeters) arrive(st);
+  }
   function distance(a, b) {
     const R = 6371000, rad = Math.PI / 180;
     const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
@@ -445,6 +473,14 @@
     }
     document.title = titleText();
     Sound.play("intro", 3);
+    let video = null;
+    if (CFG.introVideo && CFG.introVideo.src) {
+      video = h("video", { class: "intro-video", src: CFG.introVideo.src, muted: true, playsinline: true, preload: "auto", "aria-hidden": "true" });
+      video.muted = true;
+      video.loop = !!CFG.introVideo.loop;
+      video.addEventListener("error", () => { video.remove(); video = null; });
+      stage.prepend(video);
+    }
     let skip = false;
     const skipBtn = h("button", { class: "intro-skip", onclick: () => { skip = true; } }, "Saltar ›");
     const line = h("div", { class: "intro-line" });
@@ -471,7 +507,14 @@
     Sound.synth("whoosh");
     await sleep(60);
     titleWrap.classList.add("show");
-    await sleep(3200);
+    if (video) {
+      const V = CFG.introVideo;
+      setTimeout(() => {
+        video.play().catch(() => {});
+        video.style.opacity = String(V.opacity ?? 0.35);
+      }, (V.fadeIn ?? 1.5) * 1000);
+    }
+    await sleep((CFG.awakenDelay ?? 9) * 1000);
     const awaken = h("button", { class: "intro-awaken" }, tx(CFG.awakenLine));
     stage.append(awaken);
     await sleep(60);
@@ -614,7 +657,7 @@
     );
     root.append(h("div", { class: "slate" }, hud, h("main", { class: "view", id: "view" }), nav));
     renderView();
-    setTimeout(checkSignals, 700);
+    setTimeout(checkArrival, 800);
   }
   function renderView() {
     viewCleanup.forEach((f) => f());
@@ -770,7 +813,7 @@
     try { return JSON.parse(localStorage.getItem(signalKey(name)) || "null"); } catch (e) { return null; }
   }
   let completing = false;
-  async function completePuzzle(st, auto) {
+  async function completePuzzle(st) {
     const ts = state.temples[st.t.id];
     if (ts.puzzle || completing) return;
     completing = true;
@@ -788,33 +831,42 @@
       addLog("El gran guardián despertó");
       if (!state.forestDone) { state.forestDone = true; save(); addRupees(CFG.forestReward, "El Bosque Perdido"); addLog("Saliste del Bosque Perdido"); }
     }
-    await banner(auto ? "El pergamino se ha cumplido" : "Sello roto", st.t.puzzle === "cipher" ? "El gran guardián despierta" : "El guardián te espera");
+    await banner("Sello roto", st.t.puzzle === "cipher" ? "El gran guardián despierta" : "El guardián te espera");
     completing = false;
     ambient();
     if (document.getElementById("view")) renderView();
-  }
-  function checkSignals() {
-    const st = currentStage();
-    if (st.kind !== "puzzle" || st.t.puzzle === "cipher") return;
-    if (readSignal(st.t.puzzle)) completePuzzle(st, true);
   }
 
   function sensorWidget(st) {
     const ring = h("div", { class: "sensor-ring" }, h("div", { class: "sensor-wave" }), h("div", { class: "sensor-wave w2" }), h("div", { class: "sensor-core" }));
     const label = h("div", { class: "sensor-label" }, "La piedra duerme.");
-    const wrap = h("div", { class: "sensor" }, ring, label);
+    const note = h("p", { class: "sensor-note muted" });
+    const actions = h("div", { class: "sensor-actions" });
+    const wrap = h("div", { class: "sensor" }, ring, label, note, actions);
+    const button = (text, fn) => h("button", { class: "btn", onclick: () => { Sound.synth("tap"); fn(); update(); } }, text);
     const update = () => {
-      if (Geo.error === "denied") { label.textContent = "La piedra no tiene permiso para sentir tu ubicación. Actívalo en el navegador o pide el sello de tu compañero al llegar."; return; }
+      note.textContent = "";
+      actions.innerHTML = "";
+      ring.dataset.level = "0";
       if (Geo.error === "unsupported") { label.textContent = "Esta tableta no puede sentir la ubicación. Pide el sello de tu compañero al llegar."; return; }
-      if (!Geo.pos) { label.textContent = Geo.watchId !== null ? "Buscando señal..." : "La piedra duerme."; return; }
-      if (!st.t.coords) {
-        ring.style.setProperty("--pulse", "2.6s");
-        ring.dataset.level = "1";
-        label.textContent = "Este santuario es antiguo y no responde a la piedra. Cuando llegues, pide el sello de tu compañero.";
+      if (Geo.error === "denied") {
+        label.textContent = "La piedra no tiene permiso para sentir tu ubicación.";
+        note.textContent = "En iPhone: Ajustes > Privacidad y seguridad > Localización > Sitios web de Safari > Al usar la app, con Ubicación precisa activada. Luego vuelve aquí.";
+        actions.append(button("Intentar de nuevo", () => { Geo.error = null; Geo.start(); }));
         return;
       }
-      const d = distance(Geo.pos, st.t.coords);
-      if (d <= CFG.arrivalRadiusMeters) { arrive(st); return; }
+      if (Geo.watchId === null) {
+        label.textContent = "La piedra duerme.";
+        actions.append(button("Activar la Piedra Sheikah", () => Geo.start()));
+        return;
+      }
+      if (!Geo.pos) {
+        label.textContent = Geo.error ? "La señal se perdió. Buscando de nuevo..." : "Buscando señal...";
+        if (Geo.error) actions.append(button("Reiniciar la piedra", () => { Geo.stop(); Geo.start(); }));
+        return;
+      }
+      const d = nearDistance(Geo.pos, st.t.coords);
+      if (d <= CFG.arrivalRadiusMeters) { label.textContent = "¡Llegaste!"; ring.dataset.level = "3"; checkArrival(); return; }
       let text, speed, level;
       if (d > 3000) [text, speed, level] = ["La piedra está en silencio. El santuario aún está lejos.", 3.4, 0];
       else if (d > 1000) [text, speed, level] = ["Un murmullo lejano... la piedra empieza a despertar.", 2.2, 1];
@@ -823,11 +875,8 @@
       label.textContent = text;
       ring.style.setProperty("--pulse", speed + "s");
       ring.dataset.level = String(level);
+      if (Geo.pos.acc > 300) note.textContent = `La señal es débil (±${Math.round(Geo.pos.acc)} m). Sal a cielo abierto o, en iPhone, activa la Ubicación precisa para Safari.`;
     };
-    if (Geo.watchId === null && !Geo.error) {
-      const btn = h("button", { class: "btn", onclick: () => { Sound.synth("tap"); Geo.start(); btn.remove(); update(); } }, "Activar la Piedra Sheikah");
-      wrap.append(btn);
-    }
     Geo.listeners.add(update);
     viewCleanup.push(() => Geo.listeners.delete(update));
     update();
@@ -1657,15 +1706,18 @@
     runPuzzlePage(PAGE);
     return;
   }
+  Geo.listeners.add(checkArrival);
+  Geo.autoStart();
   window.addEventListener("storage", (e) => {
     if (!e.key || !e.key.startsWith(CFG.storageKey + ":")) return;
     checkForest();
-    if (document.getElementById("view")) { checkSignals(); renderView(); }
+    if (document.getElementById("view")) renderView();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
+    Geo.restart();
     checkForest();
-    if (document.getElementById("view")) { checkSignals(); renderView(); }
+    if (document.getElementById("view")) renderView();
   });
   checkForest();
   document.title = titleText();

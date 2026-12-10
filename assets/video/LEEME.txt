@@ -1,0 +1,3 @@
+Coloca aquí la cinemática de la intro como intro.mp4 (o pásala a Claude para convertirla).
+Se reproduce sin sonido, detrás del logo, con la opacidad de config.js > introVideo.
+Si no existe, la intro funciona igual sin video.
