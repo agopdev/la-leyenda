@@ -30,6 +30,7 @@ window.LEGEND_CONFIG = {
   },
   melody: ["up", "right", "a", "left", "down", "up"],
 
+  introLogoAt: 53,
   intro: [
     "Hace mucho tiempo, en la tierra de León...",
     "...nació una heroína.",

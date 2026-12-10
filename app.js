@@ -233,6 +233,11 @@
       t.gain.gain.setValueAtTime(0, now);
       t.gain.gain.linearRampToValueAtTime(t.def.volume ?? 1, now + fade);
     },
+    time(name) {
+      const t = this.current;
+      if (!t || t.name !== name || t.broken || t.el.paused || t.el.readyState < 2) return null;
+      return t.el.currentTime - (t.def.start || 0);
+    },
     tone(freq, dur, opts = {}) {
       if (!this.ctx) return;
       const { type = "sine", when = 0, gain = 0.2, attack = 0.01, vibrato = 0 } = opts;
@@ -444,16 +449,20 @@
     const skipBtn = h("button", { class: "intro-skip", onclick: () => { skip = true; } }, "Saltar ›");
     const line = h("div", { class: "intro-line" });
     stage.append(line, skipBtn);
-    const wait = async (ms) => { const end = Date.now() + ms; while (!skip && Date.now() < end) await sleep(80); };
-    await wait(2400);
-    for (const text of CFG.intro) {
+    const t0 = Date.now();
+    const now = () => { const t = Sound.time("intro"); return t === null ? (Date.now() - t0) / 1000 : t; };
+    const until = async (sec) => { while (!skip && now() < sec) await sleep(60); };
+    const lead = 2.4, logoAt = CFG.introLogoAt || 58;
+    const slot = (logoAt - lead) / CFG.intro.length;
+    for (const [i, text] of CFG.intro.entries()) {
+      await until(lead + i * slot);
       if (skip) break;
       line.textContent = tx(text);
       line.classList.add("show");
-      await wait(5600);
+      await until(lead + (i + 1) * slot - 2.2);
       line.classList.remove("show");
-      await wait(2400);
     }
+    await until(logoAt - 0.3);
     skipBtn.remove();
     line.remove();
     const logo = await logoNode();
