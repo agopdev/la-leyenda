@@ -35,9 +35,9 @@
 <body>
 <div class="fireflies" id="ff"></div>
 <main class="forest" id="forest"></main>
-<script src="../secrets.js?v=12"></script>
-<script src="../mail.js?v=12"></script>
-<script src="../config.js?v=12"></script>
+<script src="../secrets.js?v=13"></script>
+<script src="../mail.js?v=13"></script>
+<script src="../config.js?v=13"></script>
 <script>
 (() => {
   "use strict";
@@ -91,7 +91,8 @@
     forest.innerHTML = "";
     forest.append(el("div", "clearing", "Has entrado al"), el("h1", "", "Bosque Perdido"),
       el("p", "", "Quienes entran sin conocer la canción, se pierden para siempre. En cada claro hay tres caminos, y cada uno canta una nota distinta."),
-      el("p", "", "Toca un camino para escucharlo. Avanza solo por el que siga la canción que la piedra te enseñó. Si te equivocas, el bosque te regresará al inicio."));
+      el("p", "", "Toca un camino para escucharlo. Avanza solo por el que siga la canción que la piedra te enseñó. Si te equivocas, el bosque te regresará al inicio."),
+      el("p", "", CFG.pages.forestDiary));
     const b = el("button", "btn primary big", "Adentrarse en el bosque");
     b.style.maxWidth = "420px";
     b.onclick = () => { unlock(); clearing(); };

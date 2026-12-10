@@ -1129,6 +1129,7 @@
           h("div", { class: "eyebrow" }, CFG.pages.reveal),
           h("div", { class: "seal-code" }, p.code),
           h("p", { class: "muted" }, CFG.pages.revealHelp),
+          p.saved ? h("p", { class: "muted" }, p.saved) : null,
           back);
         foot.append(reveal);
         Sound.synth("item");
@@ -1551,7 +1552,7 @@
   function viewJournal(v) {
     const t2 = state.temples.t2, t3 = state.temples.t3;
     if (t2 && t2.puzzle) {
-      v.append(h("section", { class: "card" }, h("div", { class: "eyebrow" }, "Canción de la piedra aullante"),
+      v.append(h("section", { class: "card" }, h("div", { class: "eyebrow" }, "Canción de la Piedra Aullante"),
         h("div", { class: "song-notation big" }, CFG.melody.map((k) => CFG.notes[k].label).join("   ")),
         h("button", { class: "btn", onclick: async () => { Sound.unlock(); for (const k of CFG.melody) { Sound.note(k); await sleep(560); } } }, "Escuchar")));
     }

@@ -101,6 +101,7 @@ window.LEGEND_CONFIG = {
       title: "La Piedra Aullante",
       page: "piedra-aullante",
       code: "NAYRU",
+      saved: "Cuando pronuncies la palabra, la canción quedará guardada en el Diario de tu tableta.",
       intro: "Una piedra antigua guarda una canción. Escúchala, mira qué notas se iluminan y repítela en la ocarina. Cada vez será más larga. Guárdala bien en tu memoria: la volverás a necesitar.",
       rounds: [3, 4, 6]
     },
@@ -166,6 +167,7 @@ window.LEGEND_CONFIG = {
     reveal: "La palabra del sello es",
     revealHelp: "Regresa a tu tableta Sheikah y pronúnciala para que el guardián te reciba.",
     back: "Volver a la tableta",
+    forestDiary: "¿No recuerdas la canción? Búscala en el Diario de tu tableta Sheikah.",
     forestFallback: "¿No puedes cambiar la dirección? Toca aquí para entrar al bosque."
   },
 
@@ -233,6 +235,6 @@ window.LEGEND_CONFIG = {
       "Quiero y deseo seguir pasando más cumpleaños a tu lado, más reuniones familiares, más atardeceres juntos, más vacaciones, más conciertos, más viajes, más estadías en cama, más enfermedades cuidándonos, más vistas al cielo, más vistas a lo natural y quiero sobre todo pasar mi vida junto a ti. Tú eres lo que verdaderamente quiero y no me arrepiento. Es tan maravilloso haber sentido desde el primer momento esto y seguirlo sintiendo cada vez más y más, amo sentirlo en cada parte de mi cuerpo y saber que lo comparto contigo, con la mujer más maravillosa del mundo. Te amo mi amor, y deseo seguir pasando más experiencias a tu lado.",
       "Eres el amor de mi vida, y eso jamás lo olvides mi amor."
     ],
-    signature: "Tu compañero de aventuras"
+    signature: "Tu compañero de aventuras para toda la vida"
   }
 };
