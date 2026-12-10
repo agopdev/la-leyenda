@@ -449,7 +449,7 @@
   }
   function ambient() {
     const st = currentStage();
-    if (st.kind === "proof" || st.kind === "puzzle") Sound.play("shrine");
+    if (st.kind === "proof" || st.kind === "puzzle") Sound.play(CFG.audio.shrine ? "shrine" : "slate");
     else if (st.kind === "final" || st.kind === "complete") Sound.play("final");
     else Sound.play("slate");
   }

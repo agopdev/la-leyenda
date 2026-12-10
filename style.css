@@ -320,7 +320,7 @@ input { font: inherit; }
 .letter { width: min(100%, 480px); background: linear-gradient(180deg, #f6e7c4, #e8d2a0); color: #3b2a12; border-radius: 6px; padding: 28px 24px; font-family: var(--title); line-height: 1.7; box-shadow: 0 0 60px rgba(241, 201, 107, 0.25); transform: translateY(20px); transition: transform 0.6s; }
 .overlay.open .letter { transform: none; }
 .letter h3 { text-align: center; font-size: 22px; margin: 0 0 14px; }
-.letter p { font-size: 16px; }
+.letter p { font-family: "EB Garamond", Georgia, serif; font-size: 19px; line-height: 1.6; margin: 0 0 14px; }
 .signature { text-align: right; font-style: italic; margin: 18px 0; }
 .letter .btn { color: #3b2a12; border-color: rgba(59, 42, 18, 0.4); width: 100%; }
 

@@ -16,7 +16,7 @@ window.LEGEND_CONFIG = {
     intro: { src: "audio/intro.mp3", start: 0, end: null, loop: false, volume: 0.9 },
     slate: { src: "audio/slate.mp3", start: 0, end: null, loop: true, volume: 0.55 },
     puzzle: { src: "audio/puzzle.mp3", start: 0, end: null, loop: true, volume: 0.6 },
-    shrine: { src: "audio/shrine.mp3", start: 0, end: null, loop: true, volume: 0.6 },
+    shrine: null,
     forest: { src: "audio/forest.mp3", start: 0, end: null, loop: true, volume: 0.6 },
     final: { src: "audio/final.mp3", start: 0, end: null, loop: true, volume: 0.9 }
   },
@@ -228,8 +228,10 @@ window.LEGEND_CONFIG = {
   letter: {
     title: "Para la heroína",
     paragraphs: [
-      "Escribe aquí tu carta, Alonso.",
-      "Cada párrafo va en su propia línea de esta lista."
+      "Estar contigo es la mejor aventura que haya vivido. Cada día a tu lado me hace ver la suerte que tengo por contar con alguien como tú en mi vida día a día. Te has vuelto parte de mi ser y por quien quiero crecer y ser mejor. Eres el amor de mi vida y las palabras no son suficientes para poder expresar todo mi amor por ti. Amo tu personalidad, tus ideas, tu rostro, tu cuerpo, amo despertar cada mañana con la seguridad de que estás a mi lado. Todos los días me despierto agradeciéndole a Dios por la oportunidad de poder formar parte de tu vida, porque en serio no puedo parar de amarte, nadie puede detener lo que siento por ti ni lo que sentiré, porque esto es único.",
+      "Desde el primer momento que te vi sabía que eras alguien especial, alguien que formaría una parte importantísima de mi vida, ¡y míranos! Juntos festejando una vez más tu cumpleaños número 25. Realmente es indescriptible la sensación que tuve y que sigo teniendo al verte por primera vez, fuiste alguien tan familiar para mí desde el primer momento, quise conocer más de Litay, saber más de ti, perderme entre tus encantos y no salir jamás. Amo sentir esto porque sé que no es algo que se descarte como si nada, amo sentir amor, amo amarte.",
+      "Quiero y deseo seguir pasando más cumpleaños a tu lado, más reuniones familiares, más atardeceres juntos, más vacaciones, más conciertos, más viajes, más estadías en cama, más enfermedades cuidándonos, más vistas al cielo, más vistas a lo natural y quiero sobre todo pasar mi vida junto a ti. Tú eres lo que verdaderamente quiero y no me arrepiento. Es tan maravilloso haber sentido desde el primer momento esto y seguirlo sintiendo cada vez más y más, amo sentirlo en cada parte de mi cuerpo y saber que lo comparto contigo, con la mujer más maravillosa del mundo. Te amo mi amor, y deseo seguir pasando más experiencias a tu lado.",
+      "Eres el amor de mi vida, y eso jamás lo olvides mi amor."
     ],
     signature: "Tu compañero de aventuras"
   }

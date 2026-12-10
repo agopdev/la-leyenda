@@ -3,7 +3,7 @@ Coloca aquí los archivos de música (mp3). Si falta alguno, la página funciona
 intro.mp3   Intro en negro con las letras (estilo inicio de Breath of the Wild)
 slate.mp3   Música de fondo de la tableta, mapa y acertijos
 puzzle.mp3  Mientras resuelve una prueba
-shrine.mp3  Al llegar a un santuario y responder al guardián
+shrine.mp3  Al llegar a un santuario y responder al guardián (opcional: mientras config.js > audio.shrine sea null, suena slate.mp3)
 forest.mp3  El Bosque Perdido (página /bosque)
 final.mp3   Ceremonia de la Trifuerza y revelación de los libros
 
