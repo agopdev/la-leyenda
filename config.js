@@ -130,8 +130,7 @@ window.LEGEND_CONFIG = {
       riddle: "En un rincón que ningún mapa de Hyrule ha registrado, la heroína descubrió su elixir sagrado: hilos verdes bañados en limón y fuego, coronados con nieve de queso. Regresa al lugar donde lo probaste por primera vez.",
       proofIntro: "Este santuario no aparece en ningún mapa, pero tiene un guardián. Pide tu ofrenda favorita y responde.",
       proof: [
-        { id: "sign", type: "text", any: true, prompt: "El santuario tiene un nombre escrito. ¿Qué dice el letrero?", reward: 50 },
-        { id: "elixir", type: "text", prompt: "Solo quien nombra el elixir recibe el fragmento. ¿Cuál es el ingrediente principal de tu ofrenda favorita?", accept: ["pepin"], hint: "Es verde, se corta como espagueti y no lleva piña ni cebolla.", reward: 50 }
+        { id: "elixir", type: "text", prompt: "Solo quien nombra el elixir recibe el fragmento. ¿Cuál es el ingrediente principal de tu ofrenda favorita?", accept: ["pepin"], hint: "Es verde, se corta como espagueti y no lleva piña ni cebolla.", reward: 100 }
       ]
     },
     {
