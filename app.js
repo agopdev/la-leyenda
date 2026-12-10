@@ -776,24 +776,29 @@
     });
   }
   function photoInput(id, label, onDone) {
-    const input = h("input", { type: "file", accept: "image/*", capture: "environment", class: "hidden-input" });
-    const btn = h("button", { class: "btn primary", type: "button", onclick: () => input.click() }, "📷 " + label);
-    input.addEventListener("change", async () => {
+    const camera = h("input", { type: "file", accept: "image/*", capture: "environment", class: "hidden-input" });
+    const file = h("input", { type: "file", accept: "image/*", class: "hidden-input" });
+    const btn = h("button", { class: "btn primary", type: "button", onclick: () => camera.click() }, "📷 " + label);
+    const upload = h("button", { class: "btn ghost small", type: "button", onclick: () => file.click() }, "🖼 Subir archivo");
+    const handle = async (input) => {
       const f = input.files && input.files[0];
+      input.value = "";
       if (!f) return;
-      btn.disabled = true;
+      btn.disabled = upload.disabled = true;
       btn.textContent = "Guardando...";
       try {
         const data = await readPhoto(f);
         if (!savePhoto(id, data)) savePhoto(id, await readPhoto(f, 500));
         onDone();
       } catch (e) {
-        btn.disabled = false;
+        btn.disabled = upload.disabled = false;
         btn.textContent = "📷 " + label;
         toast("No se pudo leer la imagen. Intenta de nuevo.");
       }
-    });
-    return h("div", { class: "photo-input" }, btn, input);
+    };
+    camera.addEventListener("change", () => handle(camera));
+    file.addEventListener("change", () => handle(file));
+    return h("div", { class: "photo-input" }, btn, upload, camera, file);
   }
   function photoThumb(id) {
     const src = getPhoto(id);

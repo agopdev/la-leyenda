@@ -19,7 +19,7 @@ Código `EPONA` (en `config.js`). Sirve para forzar la llegada si el GPS falla y
 
 Casi todo se cambia en `config.js`: textos, coordenadas, respuestas, rupias, tienda, carta, música.
 
-- **Coordenadas de la casa:** `temples[2].coords` está en `null`. Pon `{ lat: ..., lng: ... }` para que se detecte por GPS.
+- **Coordenadas de la casa:** `temples[2].coords` (Gigante 117, Residencial San Ángel).
 - **Carta:** `letter.paragraphs`.
 - **Logo:** `assets/logo.png`.
 - **Música:** ver `audio/LEEME.txt`.
@@ -27,7 +27,7 @@ Casi todo se cambia en `config.js`: textos, coordenadas, respuestas, rupias, tie
 
 ## Despliegue
 
-GitHub Pages con `.github/workflows/deploy.yml` (cada push a `main`).
+GitHub Pages con `.github/workflows/deploy.yml` (cada push a `master`).
 En el repo: Settings > Pages > Source: **GitHub Actions**.
 
 El GPS solo funciona en HTTPS (GitHub Pages ya lo es).

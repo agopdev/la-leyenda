@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Static site (no build step, no backend): `index.html`, `style.css`, `app.js`, `config.js`, `bosque/index.html`. Deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `main`.
+Static site (no build step, no backend): `index.html`, `style.css`, `app.js`, `config.js`, `bosque/index.html`. Deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `master`.
 
 ## Rules
 - Plain HTML, CSS and vanilla JS only. No frameworks, no bundlers, no npm.

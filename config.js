@@ -141,8 +141,7 @@ window.LEGEND_CONFIG = {
       fragmentName: "Fragmento del Poder",
       color: "#e0563f",
       puzzle: "cipher",
-      coords: null,
-      mapFallback: { lat: 21.1175, lng: -101.6395 },
+      coords: { lat: 21.117348, lng: -101.629754 },
       riddle: "Tu último santuario no está en tierras lejanas. Búscalo donde un guardián frondoso vigila en silencio, ahí donde la heroína y su compañero descansan y miran pasar el tiempo.",
       proofIntro: "Párate en el rincón desde donde se ve al guardián frondoso.",
       proof: [
